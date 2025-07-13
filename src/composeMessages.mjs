@@ -1,5 +1,5 @@
 
-import { toTitleCase, replaceNoValue } from './commonFunctions';
+import { toTitleCase, replaceNoValue } from './commonFunctions.mjs';
 
 const SECOND_HOUR_EVENTS = [
 	'FAST SUNDAY',
