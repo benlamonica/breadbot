@@ -1,5 +1,5 @@
 
-import { getBreadbotData, getTodaysEntry, sendMessage } from './commonFunctions.mjs';
+import { getBreadbotData, getNextSundayEntry, sendMessage, DEFAULT_TIME_ZONE } from './commonFunctions.mjs';
 import { composeDebugMessage, composeLessonMessage, composeBreadMessage } from './composeMessages.mjs';
 
 export const handler = async (event) => {
@@ -7,7 +7,12 @@ export const handler = async (event) => {
 	let data = await getBreadbotData(env.SHEETY_URL, env.SHEETY_KEY, env.DEBUG_KEY);
 	if(data === undefined) console.error({ message: 'Sheety fetched data is undefined' });
 
-	let todaysEntry = getTodaysEntry(data, new Date());
+	// Always pick the upcoming Sunday, judged in the ward's time zone (Lambda's clock is UTC).
+	let todaysEntry = getNextSundayEntry(data, new Date(), env.BREADBOT_TIME_ZONE || DEFAULT_TIME_ZONE);
+	if(!todaysEntry) {
+		console.error({ message: 'No upcoming Sunday found in the sheet data' });
+		return { statusCode: 500, body: JSON.stringify({ message: 'No upcoming Sunday found in the sheet data' }) };
+	}
 
 	var message;
 	var errorMessage;
