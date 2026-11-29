@@ -46,18 +46,31 @@ export async function getBreadbotData(sheetyUrl, sheetyKey, debugKey) {
 	let result = [];
 
 	days.forEach(day => {
-		result.push({
-			date: day.date,
-			event: day.event,
-			secondHour: day.secondHour,
-			deacons: day.deacons,
-			teachers: day.teachers,
-			priests: day.priests,
-			bread: day.bread
-		});
+		result.push(toEntry(day));
 	});
 
 	return result;
+}
+
+/**
+ * Normalizes one row of sheet data into the entry shape the message composers use.
+ * Expected columns: date,event,secondHour,deacons,teachers,priests,bread,hope&light,faith,fsyLesson,weekTopic
+ * Sheety camelCases headers, so "hope&light" may arrive as "hopeLight" or "hope&light".
+ */
+export function toEntry(day) {
+	return {
+		date: day.date,
+		event: day.event,
+		secondHour: day.secondHour,
+		deacons: day.deacons,
+		teachers: day.teachers,
+		priests: day.priests,
+		bread: day.bread,
+		hopeAndLight: day.hopeLight ?? day['hope&light'] ?? day.hopeAndLight,
+		faith: day.faith,
+		fsyLesson: day.fsyLesson,
+		weekTopic: day.weekTopic
+	};
 }
 
 export function getTodaysEntry(data, now) {

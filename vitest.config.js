@@ -1,11 +1,9 @@
-import { defineWorkersConfig } from '@cloudflare/vitest-pool-workers/config';
+import { defineConfig } from 'vitest/config';
 
-export default defineWorkersConfig({
+// Plain Node tests: messages are rendered offline, no Lambda, Sheety, or GroupMe needed.
+export default defineConfig({
 	test: {
-		poolOptions: {
-			workers: {
-				wrangler: { configPath: './wrangler.toml' },
-			},
-		},
+		environment: 'node',
+		include: ['test/**/*.test.mjs'],
 	},
 });

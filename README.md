@@ -20,11 +20,15 @@ For rows in your ward's Google Sheet, Bread Bot expects these values. More are a
 |------------|-------------|
 | date       | The Sunday's date |
 | event      | A special event this week. With all events except "Fast Sunday" and "Primary Program", Bread Bot assumes there is no second hour and announces the event. |
-| secondHour | Either "SS" for Sunday School, "ORG" for young men's/women's, "5TH" for 5th Sunday, or "NONE" for no second hour |
+| secondHour | "5th Sunday" (or "5TH") for 5th Sunday. Any other value is a regular week with both a Priesthood lesson and a Sunday School lesson. |
 | deacons    | Teacher for deacons. If "combined", then Bread Bot announces it as such. |
 | teachers   | Teacher for teachers |
 | priests    | Teacher for priests |
 | bread      | Bread assignment |
+| hope&light | Read but not currently used in messages |
+| faith      | Read but not currently used in messages |
+| fsyLesson  | Read but not currently used in messages |
+| weekTopic  | The Sunday School lesson for the week |
 
 Create a blank Google Sheet that will import the data from the main sheet. On the second row, use the function `IMPORTRANGE("[url]", "'[sheet name]'![range]")` to import the data from the sheet where lesson info is collected (e.g. `=IMPORTRANGE("https://docs.google.com/spreadsheets/d/...","'Youth Lesson Planner'!A112:H163")`). On the first row, name each column to match the keys above.
 
@@ -77,6 +81,9 @@ If you failed any of these tests, read the response in the preview or check the 
 After following the installation steps, it should be chugging along. It will send you debug messages every Wednesday. Checking these every week will allow you to make sure the data and/or messages are not malformed. If you make a change to the spreadsheet, the change will be seen in all future messages.
 
 ### Development
+
+Run `npm test` to check the messages offline (no Lambda, Sheety or GroupMe needed). Run `npm run preview -- path/to/sheet.csv` to print the Wednesday and Friday messages for every row of a CSV export of the sheet (defaults to `test/sample.csv`).
+
 
 If you change the code, env variables, or anything else locally, run `npx wrangler dev --remote` to access the preview locally and run `npx wrangler deploy` to upload your changes to the project.
 
