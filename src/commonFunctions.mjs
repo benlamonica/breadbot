@@ -73,24 +73,62 @@ export function toEntry(day) {
 	};
 }
 
-export function getTodaysEntry(data, now) {
-	let nowDate = new Date(now);
+export const DEFAULT_TIME_ZONE = 'America/Chicago';
 
-	let i = 0;
-	let entryDate = new Date(data[i].date);
+/**
+ * Turns a sheet date ("11/29/2026", "2026-11-29", ...) into a comparable YYYYMMDD number.
+ * Only the calendar day matters, so time zones can't shift it.
+ */
+export function toDayNumber(value) {
+	let text = (value ?? '').toString().trim();
+	let m = text.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+	if(m) return Number(m[1]) * 10000 + Number(m[2]) * 100 + Number(m[3]);
+	m = text.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+	if(m) {
+		let year = Number(m[3]) < 100 ? 2000 + Number(m[3]) : Number(m[3]);
+		return year * 10000 + Number(m[1]) * 100 + Number(m[2]);
+	}
+	let d = new Date(text);
+	if(isNaN(d)) return NaN;
+	return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+}
 
-	while(nowDate > entryDate) {
-		i++;
+/**
+ * Today's calendar day in the ward's time zone, as a YYYYMMDD number.
+ */
+export function todayDayNumber(now, timeZone = DEFAULT_TIME_ZONE) {
+	let parts = new Intl.DateTimeFormat('en-US', {
+		timeZone, year: 'numeric', month: 'numeric', day: 'numeric'
+	}).formatToParts(new Date(now));
+	let get = (type) => Number(parts.find(p => p.type === type).value);
+	return get('year') * 10000 + get('month') * 100 + get('day');
+}
 
-		if(i >= data.length) {
-			return null;
+/**
+ * Returns the entry for the upcoming Sunday: the earliest entry dated today or later,
+ * where "today" is the calendar day in the ward's time zone (not UTC, which Lambda runs in).
+ * On a Sunday this is that same Sunday.
+ */
+export function getNextSundayEntry(data, now, timeZone = DEFAULT_TIME_ZONE) {
+	if(!data || data.length === 0) return null;
+
+	let today = todayDayNumber(now, timeZone);
+	let best = null;
+	let bestDay = Infinity;
+
+	for(let entry of data) {
+		let day = toDayNumber(entry.date);
+		if(day >= today && day < bestDay) {
+			best = entry;
+			bestDay = day;
 		}
-
-		entryDate = new Date(data[i].date);
 	}
 
-	return data[i];
+	return best;
 }
+
+/** @deprecated use getNextSundayEntry */
+export const getTodaysEntry = getNextSundayEntry;
 
 export async function sendMessage(key, message) {
 	let res = await fetch("https://api.groupme.com/v3/bots/post",
